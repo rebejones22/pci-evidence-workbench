@@ -26,3 +26,19 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: node --check public/app.js
+
+  portal-template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      AZURE_CORE_COLLECT_TELEMETRY: "false"
+      AZURE_BICEP_USE_BINARY_FROM_PATH: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: az bicep install --version v0.36.1
+      - run: npm run azure:check

@@ -12,8 +12,24 @@ Keep changes focused and add tests for changed behavior. Preserve these invarian
 - Do not add a dependency unless the change actually requires it.
 - Never publish `.local`, `.azure`, tokens, account details, real evidence or human review notes.
 
-The GitHub workflow runs only offline tests; it never provisions Azure or requests
-cloud credentials. Cloud integration checks are opt-in and may incur costs.
+The GitHub workflow runs offline tests and compiles the portal template; it never
+provisions Azure or requests cloud credentials. Cloud integration checks are
+opt-in and may incur costs.
+
+If you change Bicep or `azure/azure.yaml`, regenerate the checked-in portal ARM
+template. Install Azure CLI and Bicep **v0.36.1** (the version pinned in CI), then:
+
+```powershell
+$env:AZURE_BICEP_USE_BINARY_FROM_PATH = "false"
+az bicep install --version v0.36.1
+npm run azure:build
+```
+
+Commit `azure/portal/azuredeploy.json` alongside its source changes; do not edit
+generated JSON manually. CI runs `npm run azure:check` to detect source/artifact
+drift. Compilation is local and needs no Azure sign-in. Updating the compiler
+requires updating the CI pin and regenerating the template together.
+
 For a bug report, include Node/OS versions, offline versus live mode, reproduction
 steps and expected/actual behavior. Redact tenant/subscription IDs and model payloads.
 

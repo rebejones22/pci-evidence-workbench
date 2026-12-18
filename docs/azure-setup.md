@@ -7,16 +7,86 @@ Commands below use PowerShell.
 
 ## Prerequisites
 
-Install Node.js 22+, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
-and [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd).
-Put both `az` and `azd` on PATH. You need permission to create resources and
-assign scoped Azure roles, plus model quota in the selected region.
+Install Node.js 22+ and [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli).
+The command-line provisioning route also needs
+[Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd).
+Put the tools for your chosen route on PATH. You need subscription permissions
+to create a resource group and resources, assign scoped Azure roles and create
+a Cost Management budget, plus model quota in the selected region.
 No directory-wide administrative role is required by this sample.
 
 The checked-in declaration uses GPT-4.1-mini `2025-04-14`, `DataZoneStandard`,
 rate capacity 50. Availability, API versions, quotas and service behavior can
 change. Verify them before deploying. US Data Zone processing is not a guarantee
 that inference stays in Central US.
+
+## Deploy with the Azure portal button
+
+Choose **either this route or the azd provisioning route below**, not both for
+the same demo. The README button opens Azure's custom deployment form using the
+public repository's compiled ARM JSON template. The portal cannot deploy a
+remote `.bicep` file directly; the JSON is generated from `azure/portal/main.bicep`,
+which calls the existing `azure/infra/main.bicep` and its modules. The model
+declaration still comes from `azure/azure.yaml`.
+
+1. Sign in to Azure in the tenant that owns your intended subscription.
+2. Obtain **your user Object ID in that tenant**. In the portal, open
+   **Microsoft Entra ID -> Users -> your account -> Object ID**. Alternatively:
+
+   ```powershell
+   az login --tenant "<your-tenant-guid>"
+   az ad signed-in-user show --query id --output tsv
+   ```
+
+3. Click **Deploy to Azure** in the README. Verify the directory and subscription.
+   The deployment is subscription-scoped so it can create a dedicated resource
+   group. The portal's deployment-location field stores deployment metadata;
+   the template's **Location** parameter selects the resource/model region.
+4. Review the short environment name, dedicated resource-group name, region
+   (default `centralus`), **Operator Object Id**, monthly warning amount and
+   optional cleanup reminder. Use your user Object ID, not an email, tenant ID,
+   app/client ID or secret. The sample grants that user project-scoped Foundry
+   User and grants the project identity account-scoped Foundry User; it grants no
+   tenant-wide directory role.
+5. Inspect the template and **Review + create** results. Select **Create** only
+   after accepting the charges and confirming model availability/quota and your
+   permissions. Partial failures can leave billable resources; review the target
+   resource group even when a deployment reports failure.
+6. When deployment succeeds, open its **Outputs**. Copy
+   `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_SUBSCRIPTION_ID` and `AZURE_TENANT_ID`.
+   Keep the resource-group output for cost review and manual deletion.
+
+The button does **not** create prompt-agent versions, host the UI, configure azd
+state, call models or connect production evidence sources. Download/clone this
+repo, open PowerShell in its root, and set all three outputs together:
+
+```powershell
+$env:AZURE_AI_PROJECT_ENDPOINT = "<AZURE_AI_PROJECT_ENDPOINT output>"
+$env:AZURE_SUBSCRIPTION_ID = "<AZURE_SUBSCRIPTION_ID output>"
+$env:AZURE_TENANT_ID = "<AZURE_TENANT_ID output>"
+az login --tenant $env:AZURE_TENANT_ID
+az account set --subscription $env:AZURE_SUBSCRIPTION_ID
+npm run foundry:deploy
+```
+
+`foundry:deploy` creates the four prompt-agent versions using your Azure CLI
+identity; it makes real remote writes. Allow time for new role assignments to
+propagate if the service reports an authorization error. Then continue directly
+to [opt in to billable reviews](#4-opt-in-to-billable-reviews). Do not run
+`azd provision` just to configure the client after a portal deployment.
+
+The button uses a public raw GitHub URL. It works only after the generated JSON
+is pushed to the branch referenced in the README. Fork maintainers must update
+that link to their own public repository/ref; private GitHub authentication
+does not carry into the portal's template download. Clicking the button on a
+fork without updating the link still deploys the original repository's template.
+
+Default costs, warning-budget limitations, schema warnings, public authenticated
+Foundry endpoints and [manual cleanup](#cost-and-cleanup) apply to both routes.
+The warning budget starts this month and ends three months later; it does not
+delete resources or enforce a lifetime spending allowance.
+
+## Provision with Azure Developer CLI
 
 ## 1. Select your destination
 

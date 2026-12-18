@@ -11,6 +11,9 @@ measurement of model accuracy, safety or PCI compliance**.
 GitHub Actions runs this offline suite on Windows/Linux with Node.js 22 and 24.
 It has no Azure credentials, makes no model requests and provisions nothing.
 Local results and configured CI are not proof that hosted CI has run.
+An additional credential-free job compiles the portal Bicep with a pinned
+compiler and checks that the checked-in ARM JSON is current. This does not deploy
+or validate model quota, service availability, RBAC propagation or billing access.
 
 ## Model evaluation seeds
 
