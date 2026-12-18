@@ -7,7 +7,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2021-12-01-previ
   name: name
   location: location
   tags: tags
-  properties: any({
+  properties: {
     retentionInDays: 30
     features: {
       searchVersion: 1
@@ -15,7 +15,10 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2021-12-01-previ
     sku: {
       name: 'PerGB2018'
     }
-  })
+    workspaceCapping: {
+      dailyQuotaGb: json('0.1')
+    }
+  }
 }
 
 output id string = logAnalytics.id

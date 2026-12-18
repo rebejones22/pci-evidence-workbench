@@ -1,0 +1,15 @@
+{
+  "name": "pci-evidence-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local synthetic PCI evidence agent demonstration. No cloud services required.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "foundry:deploy": "node scripts/foundry.js deploy",
+    "foundry:demo": "node scripts/foundry.js demo",
+    "foundry:eval-seeds": "node scripts/generate-eval-seeds.js"
+  },
+  "engines": { "node": ">=22" }
+}

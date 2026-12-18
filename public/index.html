@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d55">
+  <title>Evidence / PCI operations workbench</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="demo-strip"><strong>SYNTHETIC DEMO</strong><span id="execution-mode">Deterministic workflow. Optional Foundry review. No real cardholder data.</span></div>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Evidence workbench home"><span class="brand-mark">E/</span><span>EVIDENCE<span class="brand-sub">PCI OPERATIONS WORKBENCH</span></span></a>
+    <div class="environment"><span class="live-dot"></span> LOCAL WORKSPACE <span class="divider">/</span> CASE 06</div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">ASSESSMENT WORKSPACE</div>
+      <nav aria-label="Workspace"><button class="nav-item active" data-view="overview"><span>◈</span> Control room</button><button class="nav-item" data-view="evidence"><span>▤</span> Evidence library</button><button class="nav-item" data-view="reviews"><span>☑</span> Owner reviews</button><button class="nav-item" data-view="assessor"><span>▣</span> Assessor desk</button><button class="nav-item" data-view="audit"><span>≡</span> Activity ledger</button></nav>
+      <div class="role-box"><label for="role">YOUR DEMO ROLE</label><select id="role"><option value="operator">Demo operator</option><option value="owner">Control owner</option><option value="qsa">Independent QSA</option></select><p>Role switching illustrates approval boundaries. It is not authentication.</p></div>
+      <div class="sidebar-foot"><span class="classification">Confidential - PCI</span><p>Illustrative label only.<br>No enforced retention or DLP.</p><button class="text-button" id="reset">Reset demo data</button></div>
+    </aside>
+    <main id="main">
+      <div class="page-heading"><div><p class="eyebrow">CONTINUOUS ASSURANCE / PCI DSS 4.0.1</p><h1 id="page-title">From evidence to confidence.</h1><p id="page-description">Collect once. Test continuously. Keep human judgment in the loop.</p></div><div class="clock"><span>DEMO CLOCK</span><time id="clock"></time><button class="text-button" id="advance">Advance 1 day & run cadence →</button></div></div>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <div id="content"><p>Loading local workspace…</p></div>
+      <footer>Selected illustrative checks, not a complete assessment. Control owners attest. The QSA retains independent judgment.</footer>
+    </main>
+  </div>
+  <dialog id="review-dialog"><form id="review-form"><div class="dialog-heading"><p class="eyebrow">HUMAN DECISION REQUIRED</p><h2 id="dialog-title">Review</h2></div><p id="dialog-description"></p><label for="review-note">Your rationale / statement</label><textarea id="review-note" minlength="8" maxlength="2000" rows="5" required></textarea><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-review">Cancel</button><button class="button" id="confirm-review">Save decision</button></div></form></dialog>
+</body>
+</html>

@@ -20,6 +20,7 @@ param resourceGroupName string = 'rg-${environmentName}'
   'brazilsouth'
   'canadacentral'
   'canadaeast'
+  'centralus'
   'eastus'
   'eastus2'
   'francecentral'
@@ -62,22 +63,19 @@ param aiFoundryResourceName string = ''
 @description('Optional. Name of the AI Foundry project. If not provided, a default name will be used.')
 param aiFoundryProjectName string = 'ai-project-${environmentName}'
 
-@description('List of model deployments')
-param aiProjectDeploymentsJson string = '[]'
-
 @description('List of connections')
 param aiProjectConnectionsJson string = '[]'
 
 @secure()
 @description('JSON map of connection name to credentials object. Example: {"my-conn":{"key":"secret"}}')
-param aiProjectConnectionCredentialsJson string = '{}'
+param aiProjectConnectionCredentialsJson string = ''
 
 @description('List of resources to create and connect to the AI project')
 param aiProjectDependentResourcesJson string = '[]'
 
-var aiProjectDeployments = json(aiProjectDeploymentsJson)
+var aiProjectDeployments = loadYamlContent('../azure.yaml').services['ai-project'].deployments
 var aiProjectConnections = json(aiProjectConnectionsJson)
-var aiProjectConnectionCreds = json(aiProjectConnectionCredentialsJson)
+var aiProjectConnectionCreds = empty(aiProjectConnectionCredentialsJson) ? {} : json(aiProjectConnectionCredentialsJson)
 var aiProjectDependentResources = json(aiProjectDependentResourcesJson)
 
 @description('Enable hosted agent deployment')
@@ -113,13 +111,25 @@ param existingApplicationInsightsResourceId string = ''
 @description('Optional. Name of an existing Application Insights connection on the Foundry project. If provided, no new App Insights or connection will be created.')
 param existingAppInsightsConnectionName string = ''
 
+@description('Reminder tag only. Set your own cleanup date; nothing is automatically deleted.')
+param cleanupAfter string = ''
+
+@minValue(1)
+param monthlyBudgetAmount int = 50
+
+param budgetStartDate string = utcNow('yyyy-MM-01T00:00:00Z')
+param budgetEndDate string = dateTimeAdd(budgetStartDate, 'P3M')
+
 // Tags that should be applied to all resources.
-// 
+//
 // Note that 'azd-service-name' tags should be applied separately to service host resources.
 // Example usage:
 //   tags: union(tags, { 'azd-service-name': <service name in azure.yaml> })
 var tags = {
   'azd-env-name': environmentName
+  purpose: 'synthetic-pci-capstone'
+  cleanupAfter: cleanupAfter
+  cleanupMode: 'manual'
 }
 
 // Check if resource group exists and create it if it doesn't
@@ -127,6 +137,16 @@ resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: resourceGroupName
   location: location
   tags: tags
+}
+
+module budget 'budget.bicep' = {
+  name: 'budget-alert'
+  scope: rg
+  params: {
+    monthlyAmount: monthlyBudgetAmount
+    startDate: budgetStartDate
+    endDate: budgetEndDate
+  }
 }
 
 // Build dependent resources array conditionally
@@ -166,6 +186,15 @@ module aiProject 'core/ai/ai-project.bicep' = if (!useExistingAiProject) {
     existingApplicationInsightsResourceId: existingApplicationInsightsResourceId
     existingAppInsightsConnectionName: existingAppInsightsConnectionName
     resourceTokenSalt: resourceTokenSalt
+  }
+}
+
+module evaluationAccess 'evaluation-access.bicep' = if (!useExistingAiProject) {
+  name: 'evaluation-model-access'
+  scope: rg
+  params: {
+    accountName: aiProject.outputs.aiServicesAccountName
+    projectName: aiProject.outputs.aiServicesProjectName
   }
 }
 

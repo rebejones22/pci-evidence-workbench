@@ -130,7 +130,7 @@ resource aiAccount 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
     publicNetworkAccess: 'Enabled'
     disableLocalAuth: true
   }
-  
+
   @batchSize(1)
   resource seqDeployments 'deployments' = [
     for dep in (deployments??[]): {
@@ -411,7 +411,7 @@ type deploymentsType = {
 type dependentResourcesType = {
   @description('The type of dependent resource to create')
   resource: 'storage' | 'registry' | 'azure_ai_search' | 'bing_grounding' | 'bing_custom_grounding'
-  
+
   @description('The connection name for this resource')
   connectionName: string
 }[]

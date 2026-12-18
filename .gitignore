@@ -1,0 +1,12 @@
+.local/
+node_modules/
+.env
+.env.*
+!.env.example
+**/.azure/
+azure/.foundry/generation-jobs.json
+azure/.foundry/results/
+azure/.foundry/evals/
+*.log
+.DS_Store
+Thumbs.db

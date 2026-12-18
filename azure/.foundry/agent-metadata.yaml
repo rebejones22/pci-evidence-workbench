@@ -1,0 +1,40 @@
+defaultEnvironment: pci-evidence-demo
+environments:
+  pci-evidence-demo:
+    generationSource: manual-fallback
+    status: local-seeds-only-not-evaluated
+    evaluatorCatalogStatus: blocked-by-MCP-token-tenant-mismatch
+    remoteRegistrationStatus: not-registered
+    evaluationSuites:
+      - id: evidence-collector-smoke
+        agent: evidence-collector
+        generationSource: manual-fallback
+        datasetFile: .foundry/datasets/evidence-collector-eval-seed-v1.jsonl
+        rows: 15
+        tags:
+          tier: smoke
+          stage: seed
+      - id: control-tester-smoke
+        agent: control-tester
+        generationSource: manual-fallback
+        datasetFile: .foundry/datasets/control-tester-eval-seed-v1.jsonl
+        rows: 15
+        tags:
+          tier: smoke
+          stage: seed
+      - id: risk-analysis-drafter-smoke
+        agent: risk-analysis-drafter
+        generationSource: manual-fallback
+        datasetFile: .foundry/datasets/risk-analysis-drafter-eval-seed-v1.jsonl
+        rows: 15
+        tags:
+          tier: smoke
+          stage: seed
+      - id: assessor-liaison-smoke
+        agent: assessor-liaison
+        generationSource: manual-fallback
+        datasetFile: .foundry/datasets/assessor-liaison-eval-seed-v1.jsonl
+        rows: 15
+        tags:
+          tier: smoke
+          stage: seed

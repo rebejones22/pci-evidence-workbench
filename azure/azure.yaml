@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
-name: ai-foundry-starter-basic
+name: pci-evidence-demo
 
 infra:
   provider: bicep
@@ -10,3 +10,15 @@ requiredVersions:
     # the azd ai agent extension is required for this template
     "azure.ai.agents": ">=0.1.0-preview"
 
+services:
+  ai-project:
+    host: azure.ai.project
+    deployments:
+      - name: gpt-4.1-mini
+        model:
+          format: OpenAI
+          name: gpt-4.1-mini
+          version: "2025-04-14"
+        sku:
+          name: DataZoneStandard
+          capacity: 50

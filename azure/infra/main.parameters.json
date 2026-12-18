@@ -12,10 +12,10 @@
         "value": "${AZURE_LOCATION}"
       },
       "aiFoundryResourceName": {
-        "value": "${AZURE_AI_ACCOUNT_NAME}"
+        "value": "${AZURE_AI_ACCOUNT_NAME=}"
       },
       "aiFoundryProjectName": {
-        "value": "${AZURE_AI_PROJECT_NAME}"
+        "value": "${AZURE_AI_PROJECT_NAME=pci-evidence-demo}"
       },
       "aiDeploymentsLocation": {
         "value": "${AZURE_AI_DEPLOYMENTS_LOCATION}"
@@ -29,14 +29,11 @@
       "principalType": {
         "value": "${AZURE_PRINCIPAL_TYPE}"
       },
-      "aiProjectDeploymentsJson": {
-        "value": "${AI_PROJECT_DEPLOYMENTS=[]}"
-      },
       "aiProjectConnectionsJson": {
         "value": "${AI_PROJECT_CONNECTIONS=[]}"
       },
       "aiProjectConnectionCredentialsJson": {
-        "value": "${AI_PROJECT_CONNECTION_CREDENTIALS}"
+        "value": "${AI_PROJECT_CONNECTION_CREDENTIALS=}"
       },
       "aiProjectDependentResourcesJson": {
         "value": "${AI_PROJECT_DEPENDENT_RESOURCES=[]}"
@@ -48,7 +45,7 @@
         "value": "${ENABLE_HOSTED_AGENTS=false}"
       },
       "enableCapabilityHost": {
-        "value": "${ENABLE_CAPABILITY_HOST=true}"
+        "value": "${ENABLE_CAPABILITY_HOST=false}"
       },
       "useExistingAiProject": {
         "value": "${USE_EXISTING_AI_PROJECT=false}"
@@ -63,7 +60,7 @@
         "value": "${AZURE_AI_PROJECT_ACR_CONNECTION_NAME=}"
       },
       "skipAcr": {
-        "value": "${AZD_AGENT_SKIP_ACR=false}"
+        "value": "${AZD_AGENT_SKIP_ACR=true}"
       },
       "existingApplicationInsightsConnectionString": {
         "value": "${APPLICATIONINSIGHTS_CONNECTION_STRING=}"
