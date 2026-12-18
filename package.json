@@ -7,8 +7,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "azure:build": "az bicep build --file azure/portal/main.bicep --outfile azure/portal/azuredeploy.json",
-    "azure:check": "npm run azure:build && git diff --exit-code -- azure/portal/azuredeploy.json",
+    "azure:build": "node scripts/generate-portal-agents.js && az bicep build --file azure/portal/main.bicep --outfile azure/portal/azuredeploy.json",
+    "azure:check": "npm run azure:build && git diff --exit-code -- azure/portal/agent-definitions.json azure/portal/azuredeploy.json",
+    "azure:test": "python -B -m unittest discover -s test -p test_agent_bootstrap.py",
     "foundry:deploy": "node scripts/foundry.js deploy",
     "foundry:demo": "node scripts/foundry.js demo",
     "foundry:eval-seeds": "node scripts/generate-eval-seeds.js"

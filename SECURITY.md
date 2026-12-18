@@ -10,6 +10,13 @@ business data. The illustrative forbidden-field check is not DLP. SHA-256 hashes
 are not signatures; the local ledger is not tamper-proof. Foundry prompts and JSON
 validation do not guarantee accurate answers or prevent all prompt injection.
 
+The portal's automatic agent setup uses a separate user-assigned managed identity
+with project-scoped Foundry User, not a read-only evidence identity. The deployment
+script can create agent versions but does not invoke models or supply tools.
+Its temporary container/storage resources request automatic cleanup; the identity
+and role remain until the dedicated demo group is deleted. Restrict who can
+assign that identity, and do not attach it to unrelated workloads.
+
 No formal security audit or production support commitment is implied.
 See [the architecture and threat model](docs/architecture.md) for trust boundaries
 and known residual risks.

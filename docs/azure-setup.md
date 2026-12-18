@@ -13,6 +13,13 @@ The command-line provisioning route also needs
 Put the tools for your chosen route on PATH. You need subscription permissions
 to create a resource group and resources, assign scoped Azure roles and create
 a Cost Management budget, plus model quota in the selected region.
+The portal route also needs permission to create/assign a user-assigned managed
+identity, run deployment scripts and create their temporary Azure Container
+Instance and Storage resources. Required providers include
+`Microsoft.ManagedIdentity`, `Microsoft.Resources`, `Microsoft.ContainerInstance`
+and `Microsoft.Storage`; register them with the appropriate subscription
+permission if needed. Policies blocking public deployment-script networking,
+container instances or storage can block automatic agent setup.
 No directory-wide administrative role is required by this sample.
 
 The checked-in declaration uses GPT-4.1-mini `2025-04-14`, `DataZoneStandard`,
@@ -47,7 +54,8 @@ declaration still comes from `azure/azure.yaml`.
    optional cleanup reminder. Use your user Object ID, not an email, tenant ID,
    app/client ID or secret. The sample grants that user project-scoped Foundry
    User and grants the project identity account-scoped Foundry User; it grants no
-   tenant-wide directory role.
+   tenant-wide directory role. Automatic setup also creates a dedicated
+   user-assigned identity with Foundry User **only on this project**.
 5. Inspect the template and **Review + create** results. Select **Create** only
    after accepting the charges and confirming model availability/quota and your
    permissions. Partial failures can leave billable resources; review the target
@@ -55,10 +63,40 @@ declaration still comes from `azure/azure.yaml`.
 6. When deployment succeeds, open its **Outputs**. Copy
    `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_SUBSCRIPTION_ID` and `AZURE_TENANT_ID`.
    Keep the resource-group output for cost review and manual deletion.
+   `FOUNDRY_AGENTS` lists the four verified active versions and whether each was
+   created or reused.
 
-The button does **not** create prompt-agent versions, host the UI, configure azd
-state, call models or connect production evidence sources. Download/clone this
-repo, open PowerShell in its root, and set all three outputs together:
+The button creates Evidence Collector, Control Tester, Risk Analysis Drafter
+and Assessor Liaison after the project/model are ready. Definitions are generated
+from the same `agentDefinition` function and `azure/agents.json` used by the local
+Foundry client. They remain prompt agents with no tools or source-system writes,
+not independent approval authorities.
+
+A managed-identity deployment script calls the Foundry data-plane API without
+embedding an API key or user token. It reads each latest version, reuses matching
+active definitions, and creates/verifies new versions only where needed.
+It waits up to ten minutes for project-role propagation and bounds metadata-read
+retries. Explicitly rejected 403 writes can retry; uncertain timeout/server-error
+writes are **not blindly repeated**. Setup failure is not a simulated success.
+Already-created agents are not rolled back if a later step fails.
+
+The script service creates temporary billable container/storage resources, with
+cleanup requested on success **or failure** and a one-hour retention setting.
+Check that cleanup completed: policies, locks or service failures can leave
+resources behind. The bootstrap identity and its project role remain in the
+dedicated demo group until manual cleanup; they are not attached to the agents.
+Do not delete/recreate that identity alone or attach it to unrelated workloads.
+Its purpose is deployment automation, not evidence-source access.
+
+For an explicit repair rerun, inspect existing versions and change **Agent
+Bootstrap Run Id** to a new value when redeploying. A new deployment defaults to
+a timestamp; the changed run ID forces the script to reread/reuse existing
+agents. An inactive latest agent requires human review rather than automatic
+reactivation. The script makes **no model inference calls**.
+
+The button does **not** host the UI, configure azd state or connect production
+evidence sources. Download/clone this repo, open PowerShell in its root,
+and set all three outputs together:
 
 ```powershell
 $env:AZURE_AI_PROJECT_ENDPOINT = "<AZURE_AI_PROJECT_ENDPOINT output>"
@@ -66,13 +104,12 @@ $env:AZURE_SUBSCRIPTION_ID = "<AZURE_SUBSCRIPTION_ID output>"
 $env:AZURE_TENANT_ID = "<AZURE_TENANT_ID output>"
 az login --tenant $env:AZURE_TENANT_ID
 az account set --subscription $env:AZURE_SUBSCRIPTION_ID
-npm run foundry:deploy
 ```
 
-`foundry:deploy` creates the four prompt-agent versions using your Azure CLI
-identity; it makes real remote writes. Allow time for new role assignments to
-propagate if the service reports an authorization error. Then continue directly
-to [opt in to billable reviews](#4-opt-in-to-billable-reviews). Do not run
+No `npm run foundry:deploy` is needed after a successful automatic portal setup.
+Allow time for your user role to propagate if the service reports an authorization
+error. Continue directly to
+[opt in to billable reviews](#4-opt-in-to-billable-reviews). Do not run
 `azd provision` just to configure the client after a portal deployment.
 
 The button uses a public raw GitHub URL. It works only after the generated JSON
@@ -124,8 +161,10 @@ tenant-specific deployment state.
 `azure.yaml` is the model declaration's single source of truth; Bicep reads it
 directly. The template creates Foundry, a model deployment, the project, scoped
 roles, monitoring resources/connections, and a monthly warning budget.
-It does not create hosted containers, a VM, AI Search or production connectors
-with the settings above.
+This azd route does not create hosted containers, a VM, AI Search or production
+connectors with the settings above; it still uses the explicit agent-definition
+deployment in step 3. Only the portal route adds the temporary agent-bootstrap
+container/storage and its dedicated identity.
 
 Before provisioning, review `infra/main.bicep` and `infra/budget.bicep`:
 `monthlyBudgetAmount` defaults to 50 **in the subscription's billing currency**.

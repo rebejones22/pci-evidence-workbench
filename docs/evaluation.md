@@ -14,6 +14,11 @@ Local results and configured CI are not proof that hosted CI has run.
 An additional credential-free job compiles the portal Bicep with a pinned
 compiler and checks that the checked-in ARM JSON is current. This does not deploy
 or validate model quota, service availability, RBAC propagation or billing access.
+`npm run azure:test` exercises the deployment-time Python bootstrap with mocked
+Foundry/credential calls: creation/reuse, definition changes, role-propagation
+limits, delayed confirmation, ambiguous writes and credential-free outputs.
+It is not a successful fresh-subscription portal deployment; that still needs a
+deliberate billable end-to-end check in the reader's destination.
 
 ## Model evaluation seeds
 

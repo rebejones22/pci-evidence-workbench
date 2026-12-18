@@ -83,18 +83,23 @@ are **case-study targets, not achieved customer results**.
 Use your own tenant, subscription and budget. Provisioning and inference are
 billable; `npm start` alone does not provision anything.
 
-### Deploy the infrastructure in your subscription
+### Deploy the cloud resources and agents in your subscription
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Frebejones22%2Fpci-evidence-workbench%2Frejone-microsoft-pci-evidence-agents-demo%2Fazure%2Fportal%2Fazuredeploy.json)
 
 The button opens Azure's review form; **nothing deploys until you confirm**.
-It creates billable Foundry/model and monitoring resources, scoped access and a
-warning budget from the existing Bicep. Budget alerts are **not a spending cap**,
-and cleanup is manual. Check model availability/quota before deploying.
+It creates billable Foundry/model and monitoring resources, scoped access, a
+warning budget and **all four prompt agents** from the shared demo definitions.
+A dedicated managed identity and temporary Azure Container Instance/storage
+resources run agent setup; supporting resources incur charges until removed.
+Budget alerts are **not a spending cap**, and demo cleanup is manual.
+Check model availability/quota before deploying.
 
-This deploys **infrastructure only**, not the four prompt-agent definitions or
-the web application. Follow the [portal deployment guide](docs/azure-setup.md#deploy-with-the-azure-portal-button)
-for the required user Object ID, deployment outputs and remaining setup.
+The agents have **no tools**, and setup performs no model inference.
+Matching active agents are reused on reruns; changed definitions create new
+versions. The web application is **still local**, not hosted by this button.
+Follow the [portal deployment guide](docs/azure-setup.md#deploy-with-the-azure-portal-button)
+for permissions, your user Object ID, deployment outputs and connecting the app.
 
 [Azure setup, cost and cleanup](docs/azure-setup.md) covers a fresh environment,
 Entra authentication, agent deployment and an explicit live-review opt-in.
@@ -119,7 +124,7 @@ become an owner decision, source-system write or assessor opinion.
 | `src/workflow.js` | Fixtures, checks, tickets, human gates and package snapshots |
 | `src/foundry.js`, `azure/agents.json` | Bounded live review and agent contracts |
 | `azure/infra/`, `azure/azure.yaml` | Optional Foundry infrastructure and model declaration |
-| `azure/portal/` | Portal entry point and generated ARM template for the deployment button |
+| `azure/portal/` | Portal entry point, bounded agent bootstrap and generated deployment artifacts |
 | `azure/.foundry/datasets/` | Synthetic evaluation seeds, not scored results |
 | `test/` | Offline workflow, HTTP and model-boundary tests |
 | `.github/workflows/test.yml` | Offline tests on Windows/Linux and Node 22/24; portal-template sync check |

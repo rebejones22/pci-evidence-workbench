@@ -25,6 +25,9 @@ param monthlyBudgetAmount int = 50
 @description('Optional cleanup-date reminder (YYYY-MM-DD) stored as a tag. Resources are NEVER automatically deleted.')
 param cleanupAfter string = ''
 
+@description('Changes on each deployment to rerun agent setup. Matching active definitions are reused, not duplicated. No inference is performed.')
+param agentBootstrapRunId string = utcNow()
+
 module infrastructure '../infra/main.bicep' = {
   name: 'pci-evidence-infrastructure'
   params: {
@@ -44,9 +47,22 @@ module infrastructure '../infra/main.bicep' = {
   }
 }
 
+module agentSetup './agents.bicep' = {
+  scope: resourceGroup(resourceGroupName)
+  name: 'pci-agent-bootstrap'
+  params: {
+    location: location
+    accountName: infrastructure.outputs.AZURE_AI_ACCOUNT_NAME
+    projectName: infrastructure.outputs.AZURE_AI_PROJECT_NAME
+    projectEndpoint: infrastructure.outputs.AZURE_AI_PROJECT_ENDPOINT
+    runId: agentBootstrapRunId
+  }
+}
+
 output AZURE_RESOURCE_GROUP string = resourceGroupName
 output AZURE_SUBSCRIPTION_ID string = subscription().subscriptionId
 output AZURE_TENANT_ID string = tenant().tenantId
 output AZURE_AI_ACCOUNT_NAME string = infrastructure.outputs.AZURE_AI_ACCOUNT_NAME
 output AZURE_AI_PROJECT_NAME string = infrastructure.outputs.AZURE_AI_PROJECT_NAME
 output AZURE_AI_PROJECT_ENDPOINT string = infrastructure.outputs.AZURE_AI_PROJECT_ENDPOINT
+output FOUNDRY_AGENTS array = agentSetup.outputs.agents

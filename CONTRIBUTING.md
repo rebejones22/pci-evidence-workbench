@@ -25,10 +25,17 @@ az bicep install --version v0.36.1
 npm run azure:build
 ```
 
-Commit `azure/portal/azuredeploy.json` alongside its source changes; do not edit
-generated JSON manually. CI runs `npm run azure:check` to detect source/artifact
-drift. Compilation is local and needs no Azure sign-in. Updating the compiler
+Commit `azure/portal/agent-definitions.json` and `azure/portal/azuredeploy.json`
+alongside their source changes; do not edit generated JSON manually. The generator
+imports the same definitions as the local client. CI runs `npm run azure:check`
+to detect source/artifact drift. Compilation is local and needs no Azure sign-in. Updating the compiler
 requires updating the CI pin and regenerating the template together.
+
+For changes to `azure/portal/bootstrap-agents.py`, run `npm run azure:test`.
+These additional mocked tests require Python 3.12+ but no third-party packages,
+Azure credentials or inference. Python is not required for the local web demo
+or `npm test`. Keep the embedded script's LF endings enforced by `.gitattributes`
+so generated shell/Python content is identical on Windows and Linux.
 
 For a bug report, include Node/OS versions, offline versus live mode, reproduction
 steps and expected/actual behavior. Redact tenant/subscription IDs and model payloads.

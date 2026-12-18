@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { apiVersion, foundryAgents, agentDefinition } from '../src/foundry.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const template = JSON.parse(read('../azure/portal/azuredeploy.json'));
@@ -23,6 +24,29 @@ test('README deployment button targets the self-contained subscription template'
     }
   };
   checkEmbeddedModules(template);
+});
+
+test('portal bootstrap uses the same four no-tool definitions as the local Foundry client', () => {
+  const manifest = JSON.parse(read('../azure/portal/agent-definitions.json'));
+  assert.equal(manifest.apiVersion, apiVersion);
+  assert.deepEqual(manifest.agents.map(agent => agent.name), foundryAgents.map(agent => agent.name));
+  for (const [index, agent] of manifest.agents.entries()) {
+    assert.deepEqual(agent.definition, agentDefinition(foundryAgents[index]));
+  }
+  const module = template.resources.find(resource => resource.name === 'pci-agent-bootstrap');
+  assert.ok(module.dependsOn.some(dependency => dependency.includes('pci-evidence-infrastructure')));
+  const setup = module.properties.template;
+  assert.deepEqual(JSON.parse(setup.variables.manifest), manifest);
+  const script = setup.resources.find(resource => resource.type === 'Microsoft.Resources/deploymentScripts');
+  const role = setup.resources.find(resource => resource.type === 'Microsoft.Authorization/roleAssignments');
+  assert.ok(role.scope.includes('/projects/'), 'bootstrap access must be project-scoped');
+  assert.ok(script.dependsOn.some(dependency => dependency.includes('roleAssignments')));
+  assert.equal(script.identity.type, 'UserAssigned');
+  assert.equal(script.properties.cleanupPreference, 'Always');
+  assert.equal(script.properties.primaryScriptUri, undefined, 'bootstrap must be embedded, not downloaded as remote executable code');
+  assert.equal(setup.variables.bootstrap, read('../azure/portal/bootstrap-agents.py'));
+  assert.ok(script.properties.scriptContent.includes("variables('bootstrap')"));
+  assert.equal(template.outputs.FOUNDRY_AGENTS.type, 'array');
 });
 
 test('portal entry point keeps hosting disabled and requires the reader to select their identity', () => {

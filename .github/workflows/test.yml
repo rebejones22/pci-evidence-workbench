@@ -41,4 +41,8 @@ jobs:
         with:
           node-version: 22
       - run: az bicep install --version v0.36.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm run azure:test
       - run: npm run azure:check
