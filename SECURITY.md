@@ -16,6 +16,11 @@ script can create agent versions but does not invoke models or supply tools.
 Its temporary container/storage resources request automatic cleanup; the identity
 and role remain until the dedicated demo group is deleted. Restrict who can
 assign that identity, and do not attach it to unrelated workloads.
+Its supporting Azure Files mount requires Shared Key access. Where storage
+policy prohibits keys, set `deployAgents=false` and create the agent versions
+from the terminal using Entra authentication instead. The sample does not
+disable that policy or enable Shared Key. Skipping the bootstrap does not
+delete resources or permissions left by an earlier deployment.
 
 No formal security audit or production support commitment is implied.
 See [the architecture and threat model](docs/architecture.md) for trust boundaries

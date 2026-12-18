@@ -49,6 +49,18 @@ test('portal bootstrap uses the same four no-tool definitions as the local Found
   assert.equal(template.outputs.FOUNDRY_AGENTS.type, 'array');
 });
 
+test('portal bootstrap can be skipped without reading outputs from an undeployed module', () => {
+  const module = template.resources.find(resource => resource.name === 'pci-agent-bootstrap');
+  assert.equal(module.condition, "[parameters('deployAgents')]");
+  assert.match(template.outputs.FOUNDRY_AGENTS.value, /^\[if\(parameters\('deployAgents'\), .+, createArray\(\)\)\]$/);
+  assert.equal(template.outputs.AGENT_SETUP_STATUS.value, "[if(parameters('deployAgents'), 'automatic-complete', 'manual-required')]");
+  const scripts = current => Object.values(current.resources || {}).flatMap(resource =>
+    resource.type === 'Microsoft.Resources/deploymentScripts' ? [resource] :
+      resource.type === 'Microsoft.Resources/deployments' ? scripts(resource.properties.template) : []);
+  assert.equal(scripts(template).length, scripts(module.properties.template).length,
+    'every deployment script must be inside the optional module, including its identity and role');
+});
+
 test('portal entry point keeps hosting disabled and requires the reader to select their identity', () => {
   assert.ok(!Object.hasOwn(template.parameters.operatorObjectId, 'defaultValue'));
   const infrastructure = template.resources.find(resource => resource.name === 'pci-evidence-infrastructure');

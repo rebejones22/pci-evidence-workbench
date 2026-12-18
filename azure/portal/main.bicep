@@ -25,6 +25,9 @@ param monthlyBudgetAmount int = 50
 @description('Optional cleanup-date reminder (YYYY-MM-DD) stored as a tag. Resources are NEVER automatically deleted.')
 param cleanupAfter string = ''
 
+@description('Create agents automatically using a deployment script. Requires Shared Key access on its temporary storage. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication.')
+param deployAgents bool = true
+
 @description('Changes on each deployment to rerun agent setup. Matching active definitions are reused, not duplicated. No inference is performed.')
 param agentBootstrapRunId string = utcNow()
 
@@ -47,7 +50,7 @@ module infrastructure '../infra/main.bicep' = {
   }
 }
 
-module agentSetup './agents.bicep' = {
+module agentSetup './agents.bicep' = if (deployAgents) {
   scope: resourceGroup(resourceGroupName)
   name: 'pci-agent-bootstrap'
   params: {
@@ -65,4 +68,5 @@ output AZURE_TENANT_ID string = tenant().tenantId
 output AZURE_AI_ACCOUNT_NAME string = infrastructure.outputs.AZURE_AI_ACCOUNT_NAME
 output AZURE_AI_PROJECT_NAME string = infrastructure.outputs.AZURE_AI_PROJECT_NAME
 output AZURE_AI_PROJECT_ENDPOINT string = infrastructure.outputs.AZURE_AI_PROJECT_ENDPOINT
-output FOUNDRY_AGENTS array = agentSetup.outputs.agents
+output AGENT_SETUP_STATUS string = deployAgents ? 'automatic-complete' : 'manual-required'
+output FOUNDRY_AGENTS array = deployAgents ? agentSetup!.outputs.agents : []

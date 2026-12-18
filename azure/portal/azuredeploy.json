@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "14854740044131782400"
+      "templateHash": "693594356575895514"
     }
   },
   "parameters": {
@@ -55,6 +55,13 @@
       "defaultValue": "",
       "metadata": {
         "description": "Optional cleanup-date reminder (YYYY-MM-DD) stored as a tag. Resources are NEVER automatically deleted."
+      }
+    },
+    "deployAgents": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Create agents automatically using a deployment script. Requires Shared Key access on its temporary storage. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication."
       }
     },
     "agentBootstrapRunId": {
@@ -10846,6 +10853,7 @@
       }
     },
     {
+      "condition": "[parameters('deployAgents')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2022-09-01",
       "name": "pci-agent-bootstrap",
@@ -11004,9 +11012,13 @@
       "type": "string",
       "value": "[reference(subscriptionResourceId('Microsoft.Resources/deployments', 'pci-evidence-infrastructure'), '2022-09-01').outputs.AZURE_AI_PROJECT_ENDPOINT.value]"
     },
+    "AGENT_SETUP_STATUS": {
+      "type": "string",
+      "value": "[if(parameters('deployAgents'), 'automatic-complete', 'manual-required')]"
+    },
     "FOUNDRY_AGENTS": {
       "type": "array",
-      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceGroupName')), 'Microsoft.Resources/deployments', 'pci-agent-bootstrap'), '2022-09-01').outputs.agents.value]"
+      "value": "[if(parameters('deployAgents'), reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceGroupName')), 'Microsoft.Resources/deployments', 'pci-agent-bootstrap'), '2022-09-01').outputs.agents.value, createArray())]"
     }
   }
 }

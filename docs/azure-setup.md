@@ -13,13 +13,16 @@ The command-line provisioning route also needs
 Put the tools for your chosen route on PATH. You need subscription permissions
 to create a resource group and resources, assign scoped Azure roles and create
 a Cost Management budget, plus model quota in the selected region.
-The portal route also needs permission to create/assign a user-assigned managed
+Automatic agent setup in the portal route also needs permission to create/assign a user-assigned managed
 identity, run deployment scripts and create their temporary Azure Container
 Instance and Storage resources. Required providers include
 `Microsoft.ManagedIdentity`, `Microsoft.Resources`, `Microsoft.ContainerInstance`
 and `Microsoft.Storage`; register them with the appropriate subscription
 permission if needed. Policies blocking public deployment-script networking,
-container instances or storage can block automatic agent setup.
+container instances or storage can block automatic agent setup. Its temporary
+storage must permit Shared Key access, even though Foundry calls use a managed
+identity. If storage policy blocks keys, set **Deploy Agents** to **false** and
+use [terminal recovery](#storage-key-policy-failure); do not change that policy.
 No directory-wide administrative role is required by this sample.
 
 The checked-in declaration uses GPT-4.1-mini `2025-04-14`, `DataZoneStandard`,
@@ -56,6 +59,9 @@ declaration still comes from `azure/azure.yaml`.
    User and grants the project identity account-scoped Foundry User; it grants no
    tenant-wide directory role. Automatic setup also creates a dedicated
    user-assigned identity with Foundry User **only on this project**.
+   **Deploy Agents** defaults to **true**. Set it to **false** if storage keys
+   are prohibited; this skips the entire bootstrap module, including its
+   deployment script, identity and role assignment.
 5. Inspect the template and **Review + create** results. Select **Create** only
    after accepting the charges and confirming model availability/quota and your
    permissions. Partial failures can leave billable resources; review the target
@@ -64,9 +70,11 @@ declaration still comes from `azure/azure.yaml`.
    `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_SUBSCRIPTION_ID` and `AZURE_TENANT_ID`.
    Keep the resource-group output for cost review and manual deletion.
    `FOUNDRY_AGENTS` lists the four verified active versions and whether each was
-   created or reused.
+   created or reused when automatic setup is enabled. Otherwise it is empty and
+   `AGENT_SETUP_STATUS` is `manual-required`: agents have **not** been verified
+   or created by that deployment. Complete terminal setup below.
 
-The button creates Evidence Collector, Control Tester, Risk Analysis Drafter
+With **Deploy Agents = true**, the button creates Evidence Collector, Control Tester, Risk Analysis Drafter
 and Assessor Liaison after the project/model are ready. Definitions are generated
 from the same `agentDefinition` function and `azure/agents.json` used by the local
 Foundry client. They remain prompt agents with no tools or source-system writes,
@@ -107,6 +115,8 @@ az account set --subscription $env:AZURE_SUBSCRIPTION_ID
 ```
 
 No `npm run foundry:deploy` is needed after a successful automatic portal setup.
+With **Deploy Agents = false**, run it once after configuring the three outputs
+and signing in above. It creates real agent versions but performs no inference.
 Allow time for your user role to propagate if the service reports an authorization
 error. Continue directly to
 [opt in to billable reviews](#4-opt-in-to-billable-reviews). Do not run
@@ -122,6 +132,49 @@ Default costs, warning-budget limitations, schema warnings, public authenticated
 Foundry endpoints and [manual cleanup](#cost-and-cleanup) apply to both routes.
 The warning budget starts this month and ends three months later; it does not
 delete resources or enforce a lifetime spending allowance.
+
+### Storage-key policy failure
+
+`KeyBasedAuthenticationNotPermitted` on `pci-agent-bootstrap` means the script's
+supporting storage rejects Shared Key authentication. Azure deployment scripts
+require an Azure Files mount using an account key; the managed identity used for
+Foundry does not remove that requirement. A subscription policy can cause this,
+but the error alone does not establish which policy or setting changed it.
+See [Microsoft's storage requirements](https://learn.microsoft.com/azure/azure-resource-manager/templates/deployment-script-template#use-existing-storage-account).
+
+**Keep the storage restriction.** Do not enable Shared Key globally, add a policy
+exemption, delete the demo group or run `azd provision` to repair agent creation.
+
+For an already-failed deployment, you can finish without redeploying:
+
+1. In the subscription's **Deployments**, open the nested subscription deployment
+   **pci-evidence-infrastructure**. Confirm it **Succeeded** and read its
+   **Outputs** for `AZURE_AI_PROJECT_ENDPOINT`. Obtain the subscription ID and
+   tenant ID from that subscription's **Properties**. If the infrastructure
+   deployment failed too, resolve that failure before continuing.
+2. In PowerShell at the repository root, set those three connection values:
+
+   ```powershell
+   $env:AZURE_AI_PROJECT_ENDPOINT = "<AZURE_AI_PROJECT_ENDPOINT output>"
+   $env:AZURE_SUBSCRIPTION_ID = "<subscription ID from Properties>"
+   $env:AZURE_TENANT_ID = "<tenant ID from Properties>"
+   az login --tenant $env:AZURE_TENANT_ID
+   az account set --subscription $env:AZURE_SUBSCRIPTION_ID
+   npm run foundry:deploy
+   ```
+
+3. Confirm the command reports all four agent versions. It uses your
+   project-scoped Entra access, not storage keys, and performs no inference.
+   This command creates new versions on each run; after a partial failure,
+   inspect agent versions in Foundry before deciding whether to rerun it.
+
+This completes agent creation but does not change the original failed ARM
+deployment's status. To deploy infrastructure without the incompatible bootstrap,
+use the updated template with **Deploy Agents = false**, preserving the original
+environment name, group, region and operator ID. In incremental mode, this does
+not delete previously created bootstrap resources or their permissions. Inspect
+remaining `azscripts` storage/container resources for charges; follow the
+dedicated group's manual cleanup guidance when the demo is finished.
 
 ## Provision with Azure Developer CLI
 

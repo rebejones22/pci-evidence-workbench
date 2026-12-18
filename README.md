@@ -89,11 +89,16 @@ billable; `npm start` alone does not provision anything.
 
 The button opens Azure's review form; **nothing deploys until you confirm**.
 It creates billable Foundry/model and monitoring resources, scoped access, a
-warning budget and **all four prompt agents** from the shared demo definitions.
+warning budget and, by default, **all four prompt agents** from the shared demo definitions.
 A dedicated managed identity and temporary Azure Container Instance/storage
 resources run agent setup; supporting resources incur charges until removed.
 Budget alerts are **not a spending cap**, and demo cleanup is manual.
 Check model availability/quota before deploying.
+
+Automatic setup requires Shared Key access to its temporary storage. If your
+subscription blocks storage keys, set **Deploy Agents** to **false** and follow
+the [Entra-authenticated terminal recovery](docs/azure-setup.md#storage-key-policy-failure).
+Do not weaken storage policy to run this demo.
 
 The agents have **no tools**, and setup performs no model inference.
 Matching active agents are reused on reruns; changed definitions create new
