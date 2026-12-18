@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "693594356575895514"
+      "templateHash": "4263430090971891642"
     }
   },
   "parameters": {
@@ -61,7 +61,7 @@
       "type": "bool",
       "defaultValue": true,
       "metadata": {
-        "description": "Create agents automatically using a deployment script. Requires Shared Key access on its temporary storage. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication."
+        "description": "Create agents automatically using a deployment script and a dedicated storage account with Shared Key enabled. Storage and identity remain until manual cleanup. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication."
       }
     },
     "agentBootstrapRunId": {
@@ -10887,7 +10887,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.36.1.42791",
-              "templateHash": "1602646790016217421"
+              "templateHash": "3638287631770951924"
             }
           },
           "parameters": {
@@ -10936,6 +10936,25 @@
               ]
             },
             {
+              "type": "Microsoft.Storage/storageAccounts",
+              "apiVersion": "2023-05-01",
+              "name": "[format('stpci{0}', uniqueString(resourceGroup().id, 'agent-bootstrap'))]",
+              "location": "[parameters('location')]",
+              "tags": {
+                "purpose": "synthetic-pci-agent-setup"
+              },
+              "sku": {
+                "name": "Standard_LRS"
+              },
+              "kind": "StorageV2",
+              "properties": {
+                "allowSharedKeyAccess": true,
+                "supportsHttpsTrafficOnly": true,
+                "allowBlobPublicAccess": false,
+                "minimumTlsVersion": "TLS1_2"
+              }
+            },
+            {
               "type": "Microsoft.Resources/deploymentScripts",
               "apiVersion": "2023-08-01",
               "name": "pci-agent-bootstrap",
@@ -10956,6 +10975,10 @@
                 "timeout": "PT30M",
                 "cleanupPreference": "Always",
                 "retentionInterval": "PT1H",
+                "storageAccountSettings": {
+                  "storageAccountName": "[format('stpci{0}', uniqueString(resourceGroup().id, 'agent-bootstrap'))]",
+                  "storageAccountKey": "[listKeys(resourceId('Microsoft.Storage/storageAccounts', format('stpci{0}', uniqueString(resourceGroup().id, 'agent-bootstrap'))), '2023-05-01').keys[0].value]"
+                },
                 "environmentVariables": [
                   {
                     "name": "PROJECT_ENDPOINT",
@@ -10970,6 +10993,7 @@
               },
               "dependsOn": [
                 "[extensionResourceId(resourceId('Microsoft.CognitiveServices/accounts/projects', parameters('accountName'), parameters('projectName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.CognitiveServices/accounts/projects', parameters('accountName'), parameters('projectName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-pci-agent-bootstrap'), 'pci-agent-bootstrap'))]",
+                "[resourceId('Microsoft.Storage/storageAccounts', format('stpci{0}', uniqueString(resourceGroup().id, 'agent-bootstrap')))]",
                 "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-pci-agent-bootstrap')]"
               ]
             }

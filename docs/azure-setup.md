@@ -14,14 +14,16 @@ Put the tools for your chosen route on PATH. You need subscription permissions
 to create a resource group and resources, assign scoped Azure roles and create
 a Cost Management budget, plus model quota in the selected region.
 Automatic agent setup in the portal route also needs permission to create/assign a user-assigned managed
-identity, run deployment scripts and create their temporary Azure Container
-Instance and Storage resources. Required providers include
+identity, run deployment scripts, create a dedicated bootstrap storage account,
+list its access keys, and create temporary Azure Container Instance resources.
+Required providers include
 `Microsoft.ManagedIdentity`, `Microsoft.Resources`, `Microsoft.ContainerInstance`
 and `Microsoft.Storage`; register them with the appropriate subscription
 permission if needed. Policies blocking public deployment-script networking,
-container instances or storage can block automatic agent setup. Its temporary
-storage must permit Shared Key access, even though Foundry calls use a managed
-identity. If storage policy blocks keys, set **Deploy Agents** to **false** and
+container instances or storage can block automatic agent setup. The template
+explicitly enables Shared Key on its dedicated bootstrap storage account,
+even though Foundry calls use a managed identity. If storage policy blocks
+keys, set **Deploy Agents** to **false** and
 use [terminal recovery](#storage-key-policy-failure); do not change that policy.
 No directory-wide administrative role is required by this sample.
 
@@ -61,7 +63,7 @@ declaration still comes from `azure/azure.yaml`.
    user-assigned identity with Foundry User **only on this project**.
    **Deploy Agents** defaults to **true**. Set it to **false** if storage keys
    are prohibited; this skips the entire bootstrap module, including its
-   deployment script, identity and role assignment.
+   deployment script, bootstrap storage account, identity and role assignment.
 5. Inspect the template and **Review + create** results. Select **Create** only
    after accepting the charges and confirming model availability/quota and your
    permissions. Partial failures can leave billable resources; review the target
@@ -88,11 +90,20 @@ retries. Explicitly rejected 403 writes can retry; uncertain timeout/server-erro
 writes are **not blindly repeated**. Setup failure is not a simulated success.
 Already-created agents are not rolled back if a later step fails.
 
-The script service creates temporary billable container/storage resources, with
-cleanup requested on success **or failure** and a one-hour retention setting.
-Check that cleanup completed: policies, locks or service failures can leave
-resources behind. The bootstrap identity and its project role remain in the
-dedicated demo group until manual cleanup; they are not attached to the agents.
+A dedicated `stpci...` StorageV2 account is created with Shared Key access
+explicitly enabled, HTTPS-only traffic, TLS 1.2 minimum and anonymous blob access
+disabled. The script references this account and resolves its key at deployment
+time for its storage settings, not source files, configured user-script environment
+variables or deployment outputs. No other storage account or subscription policy
+is changed. This account is for bootstrap files only, not evidence or production data.
+
+The script service creates a temporary billable container and a file share in
+that account, with cleanup requested on success **or failure** and a one-hour
+script retention setting. Check that cleanup completed: policies, locks or
+service failures can leave resources behind. Because Bicep supplies the storage
+account, the script service removes its share, **not the account**. The account,
+bootstrap identity and its project role remain in the dedicated demo group
+until manual cleanup; they are not attached to the agents.
 Do not delete/recreate that identity alone or attach it to unrelated workloads.
 Its purpose is deployment automation, not evidence-source access.
 
@@ -142,8 +153,16 @@ Foundry does not remove that requirement. A subscription policy can cause this,
 but the error alone does not establish which policy or setting changed it.
 See [Microsoft's storage requirements](https://learn.microsoft.com/azure/azure-resource-manager/templates/deployment-script-template#use-existing-storage-account).
 
-**Keep the storage restriction.** Do not enable Shared Key globally, add a policy
-exemption, delete the demo group or run `azd provision` to repair agent creation.
+The updated template explicitly enables Shared Key on its dedicated bootstrap
+account. To retry automatic setup where policy permits it, redeploy the updated
+template with **Deploy Agents = true**, the same environment/group/region/operator
+and a new **Agent Bootstrap Run Id**. This changes neither other storage accounts
+nor subscription policy. It cannot override a policy that denies key-enabled
+accounts or changes the setting back to false.
+
+If policy prohibits keys, **keep that restriction** and use the manual route
+below. Do not enable Shared Key globally, add a policy exemption, delete the demo
+group or run `azd provision` to repair agent creation.
 
 For an already-failed deployment, you can finish without redeploying:
 
@@ -173,7 +192,7 @@ deployment's status. To deploy infrastructure without the incompatible bootstrap
 use the updated template with **Deploy Agents = false**, preserving the original
 environment name, group, region and operator ID. In incremental mode, this does
 not delete previously created bootstrap resources or their permissions. Inspect
-remaining `azscripts` storage/container resources for charges; follow the
+remaining `azscripts` resources and any `stpci...` bootstrap account for charges; follow the
 dedicated group's manual cleanup guidance when the demo is finished.
 
 ## Provision with Azure Developer CLI
@@ -217,7 +236,7 @@ roles, monitoring resources/connections, and a monthly warning budget.
 This azd route does not create hosted containers, a VM, AI Search or production
 connectors with the settings above; it still uses the explicit agent-definition
 deployment in step 3. Only the portal route adds the temporary agent-bootstrap
-container/storage and its dedicated identity.
+container/file share, dedicated storage account and identity.
 
 Before provisioning, review `infra/main.bicep` and `infra/budget.bicep`:
 `monthlyBudgetAmount` defaults to 50 **in the subscription's billing currency**.

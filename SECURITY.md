@@ -13,14 +13,20 @@ validation do not guarantee accurate answers or prevent all prompt injection.
 The portal's automatic agent setup uses a separate user-assigned managed identity
 with project-scoped Foundry User, not a read-only evidence identity. The deployment
 script can create agent versions but does not invoke models or supply tools.
-Its temporary container/storage resources request automatic cleanup; the identity
-and role remain until the dedicated demo group is deleted. Restrict who can
+Its temporary container and file share request automatic cleanup; the dedicated
+storage account, identity and role remain until the demo group is deleted. Restrict who can
 assign that identity, and do not attach it to unrelated workloads.
-Its supporting Azure Files mount requires Shared Key access. Where storage
-policy prohibits keys, set `deployAgents=false` and create the agent versions
-from the terminal using Entra authentication instead. The sample does not
-disable that policy or enable Shared Key. Skipping the bootstrap does not
-delete resources or permissions left by an earlier deployment.
+Its supporting Azure Files mount requires Shared Key access. The template
+explicitly enables it only on a dedicated `stpci...` bootstrap storage account,
+with HTTPS-only traffic, TLS 1.2 minimum and anonymous blob access disabled.
+The deployment principal must be allowed to list that account's keys; the key
+is resolved at deployment time for the script's storage settings, not included
+in repository files, configured user-script environment variables or deployment outputs.
+Do not use this account for evidence or production data. Where storage policy
+prohibits keys, set `deployAgents=false` and create the agent versions from the
+terminal using Entra authentication instead. No subscription policy is changed
+or exempted. Skipping the bootstrap does not delete resources or permissions
+left by an earlier deployment.
 
 No formal security audit or production support commitment is implied.
 See [the architecture and threat model](docs/architecture.md) for trust boundaries

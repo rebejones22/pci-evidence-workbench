@@ -49,6 +49,21 @@ test('portal bootstrap uses the same four no-tool definitions as the local Found
   assert.equal(template.outputs.FOUNDRY_AGENTS.type, 'array');
 });
 
+test('portal bootstrap mounts its own key-enabled storage without exposing keys in outputs', () => {
+  const setup = template.resources.find(resource => resource.name === 'pci-agent-bootstrap').properties.template;
+  const storage = setup.resources.find(resource => resource.type === 'Microsoft.Storage/storageAccounts');
+  const script = setup.resources.find(resource => resource.type === 'Microsoft.Resources/deploymentScripts');
+  assert.equal(storage.properties.allowSharedKeyAccess, true);
+  assert.equal(storage.properties.supportsHttpsTrafficOnly, true);
+  assert.equal(storage.properties.allowBlobPublicAccess, false);
+  assert.equal(storage.properties.minimumTlsVersion, 'TLS1_2');
+  assert.equal(script.properties.storageAccountSettings.storageAccountName, storage.name);
+  assert.match(script.properties.storageAccountSettings.storageAccountKey,
+    /^\[listKeys\(resourceId\('Microsoft\.Storage\/storageAccounts', .+\)\.keys\[0\]\.value\]$/);
+  assert.ok(script.dependsOn.some(dependency => dependency.includes('Microsoft.Storage/storageAccounts')));
+  assert.ok(!JSON.stringify(setup.outputs).includes('listKeys('), 'storage keys must not be deployment outputs');
+});
+
 test('portal bootstrap can be skipped without reading outputs from an undeployed module', () => {
   const module = template.resources.find(resource => resource.name === 'pci-agent-bootstrap');
   assert.equal(module.condition, "[parameters('deployAgents')]");

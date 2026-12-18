@@ -35,6 +35,24 @@ resource agentCreator 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
+resource bootstrapStorage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'stpci${uniqueString(resourceGroup().id, 'agent-bootstrap')}'
+  location: location
+  tags: {
+    purpose: 'synthetic-pci-agent-setup'
+  }
+  sku: {
+    name: 'Standard_LRS'
+  }
+  kind: 'StorageV2'
+  properties: {
+    allowSharedKeyAccess: true
+    supportsHttpsTrafficOnly: true
+    allowBlobPublicAccess: false
+    minimumTlsVersion: 'TLS1_2'
+  }
+}
+
 resource setup 'Microsoft.Resources/deploymentScripts@2023-08-01' = {
   name: 'pci-agent-bootstrap'
   location: location
@@ -54,6 +72,10 @@ resource setup 'Microsoft.Resources/deploymentScripts@2023-08-01' = {
     timeout: 'PT30M'
     cleanupPreference: 'Always'
     retentionInterval: 'PT1H'
+    storageAccountSettings: {
+      storageAccountName: bootstrapStorage.name
+      storageAccountKey: bootstrapStorage.listKeys().keys[0].value
+    }
     environmentVariables: [
       {
         name: 'PROJECT_ENDPOINT'

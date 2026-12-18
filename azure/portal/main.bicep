@@ -25,7 +25,7 @@ param monthlyBudgetAmount int = 50
 @description('Optional cleanup-date reminder (YYYY-MM-DD) stored as a tag. Resources are NEVER automatically deleted.')
 param cleanupAfter string = ''
 
-@description('Create agents automatically using a deployment script. Requires Shared Key access on its temporary storage. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication.')
+@description('Create agents automatically using a deployment script and a dedicated storage account with Shared Key enabled. Storage and identity remain until manual cleanup. Set false when storage policy blocks keys, then run npm run foundry:deploy locally with Entra authentication.')
 param deployAgents bool = true
 
 @description('Changes on each deployment to rerun agent setup. Matching active definitions are reused, not duplicated. No inference is performed.')
