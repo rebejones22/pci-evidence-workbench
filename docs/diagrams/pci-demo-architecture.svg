@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1380" viewBox="0 0 1900 1380"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#495057"/></marker></defs><rect width="1900" height="1380" fill="#FFFFFF"/><text x="55" y="66" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#000000"><tspan x="55" dy="0">PCI Evidence Workbench | Demo architecture</tspan></text>
+<text x="55" y="105" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="400" fill="#000000"><tspan x="55" dy="0">Local implementation + portal-observed Azure resources. Not a production compliance platform.</tspan></text>
+<text x="55" y="139" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="55" dy="0">Resource group: rg-pci-evidence-demo  |  Central US  |  Resource inventory observed 30 Dec 2026</tspan></text>
+<rect x="45" y="180" width="1020" height="760" rx="14" fill="none" stroke="#0078D4" stroke-width="2"/>
+<text x="65" y="220" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" fill="#000000"><tspan x="65" dy="0">LOCAL WORKSTATION — implemented in the repository</tspan></text>
+<rect x="75" y="255" width="930" height="105" rx="14" fill="#CFE4FA" stroke="#0078D4" stroke-width="2"/>
+<text x="95" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="95" dy="0">Browser UI / demo roles</tspan></text>
+<text x="95" y="325" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="95" dy="0">Demo operator  |  Control owner  |  Independent QSA</tspan><tspan x="95" dy="24.3">Loopback only: 127.0.0.1:4173. Role switching is not authentication.</tspan></text>
+<path d="M790 360 L790 405" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="75" y="405" width="435" height="160" rx="14" fill="#CFE4FA" stroke="#0078D4" stroke-width="2"/>
+<text x="95" y="442" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="95" dy="0">Synthetic source fixtures</tspan></text>
+<text x="95" y="475" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="95" dy="0">Script inventory + authorization ticket</tspan><tspan x="95" dy="24.3">MFA configuration + monitor observation</tspan><tspan x="95" dy="24.3">Read-only fixtures; no real source connectors.</tspan></text>
+<path d="M510 480 L575 480" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="575" y="405" width="430" height="160" rx="14" fill="#CFE4FA" stroke="#0078D4" stroke-width="2"/>
+<text x="595" y="442" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="595" dy="0">Deterministic workflow</tspan></text>
+<text x="595" y="475" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="595" dy="0">Collect + timestamp + snapshot hash</tspan><tspan x="595" dy="24.3">Test 6.4.3 / 8.4.2 / 11.6.1</tspan><tspan x="595" dy="24.3">Tickets, drafts and approval gates</tspan></text>
+<path d="M790 565 L790 620" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="575" y="620" width="430" height="145" rx="14" fill="#E8DAEF" stroke="#5C2D91" stroke-width="2"/>
+<text x="595" y="657" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="595" dy="0">Local persistent JSON</tspan></text>
+<text x="595" y="690" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="595" dy="0">Evidence + results + activity ledger</tspan><tspan x="595" dy="24.3">Point-in-time assessment packages</tspan><tspan x="595" dy="24.3">Not tamper-proof; retention not enforced.</tspan></text>
+<path d="M575 565 L510 620" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="75" y="620" width="435" height="145" rx="14" fill="#DFF6DD" stroke="#107C10" stroke-width="2"/>
+<text x="95" y="657" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="95" dy="0">Human decisions</tspan></text>
+<text x="95" y="690" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="95" dy="0">Owner reviews and attests</tspan><tspan x="95" dy="24.3">Independent QSA asks questions</tspan><tspan x="95" dy="24.3">Package-scoped local demo access</tspan></text>
+<text x="75" y="814" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#000000"><tspan x="75" dy="0">Simulated daily cadence: advance the demo clock, collect and retest.</tspan><tspan x="75" dy="25.650000000000002">Repeated fixture history illustrates the method; it does not prove real</tspan><tspan x="75" dy="25.650000000000002">control operation over an actual assessment period.</tspan></text>
+<rect x="1120" y="180" width="735" height="760" rx="14" fill="none" stroke="#0078D4" stroke-width="2"/>
+<text x="1140" y="220" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" fill="#000000"><tspan x="1140" dy="0">AZURE — resource types verified in portal</tspan></text>
+<rect x="1150" y="255" width="675" height="220" rx="14" fill="#CFE4FA" stroke="#0078D4" stroke-width="2"/>
+<text x="1170" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="1170" dy="0">Foundry project: pci-evidence-demo</tspan></text>
+<text x="1170" y="325" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="1170" dy="0">Five resources listed in the resource group:</tspan><tspan x="1170" dy="24.3">1. Foundry account    2. Foundry project</tspan><tspan x="1170" dy="24.3">3. Application Insights    4. Log Analytics workspace</tspan><tspan x="1170" dy="24.3">5. Action group</tspan><tspan x="1170" dy="24.3">Resource presence does not verify agent/model readiness.</tspan></text>
+<path d="M1005 520 L1150 520" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="8 5"/>
+<rect x="1150" y="500" width="675" height="205" rx="14" fill="#DFF6DD" stroke="#107C10" stroke-width="2"/>
+<text x="1170" y="537" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="1170" dy="0">Optional advisory AI path — repo-defined</tspan></text>
+<text x="1170" y="570" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="1170" dy="0">Explicit live-review opt-in + Entra authentication</tspan><tspan x="1170" dy="24.3">Collector → Tester → Risk Drafter → Liaison</tspan><tspan x="1170" dy="24.3">Fixed prompt-agent chain; no tools or source writes</tspan><tspan x="1170" dy="24.3">Validated evidence references; humans retain authority.</tspan></text>
+<text x="1068" y="558" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#000000"><tspan x="1068" dy="0">opt-in</tspan></text>
+<rect x="1150" y="740" width="675" height="145" rx="14" fill="#E8DAEF" stroke="#5C2D91" stroke-width="2"/>
+<text x="1170" y="777" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="1170" dy="0">Monitoring resources present</tspan></text>
+<text x="1170" y="810" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="1170" dy="0">Application Insights + Log Analytics + action group</tspan><tspan x="1170" dy="24.3">Application telemetry wiring and alert delivery were</tspan><tspan x="1170" dy="24.3">not verified. No runtime monitoring claim is made.</tspan></text>
+<rect x="45" y="975" width="1810" height="240" rx="14" fill="none" stroke="#F7630C" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="65" y="1015" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" fill="#000000"><tspan x="65" dy="0">PRODUCTION EXTENSION — proposed, not implemented or verified</tspan></text>
+<rect x="75" y="1045" width="540" height="130" rx="14" fill="#FFF4CE" stroke="#F7630C" stroke-width="2"/>
+<text x="95" y="1082" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="95" dy="0">Real evidence sources</tspan></text>
+<text x="95" y="1115" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="95" dy="0">Defender / Sentinel / payment and identity APIs</tspan><tspan x="95" dy="24.3">Least-privilege, read-only workload identities</tspan></text>
+<path d="M615 1110 L665 1110" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="8 5"/>
+<rect x="665" y="1045" width="540" height="130" rx="14" fill="#FFF4CE" stroke="#F7630C" stroke-width="2"/>
+<text x="685" y="1082" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="685" dy="0">Durable control operation</tspan></text>
+<text x="685" y="1115" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="685" dy="0">Real scheduler + failure handling + missed-run gaps</tspan><tspan x="685" dy="24.3">Protected evidence store + enforced retention</tspan></text>
+<path d="M1205 1110 L1255 1110" fill="none" stroke="#495057" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="8 5"/>
+<rect x="1255" y="1045" width="570" height="130" rx="14" fill="#FFF4CE" stroke="#F7630C" stroke-width="2"/>
+<text x="1275" y="1082" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#000000"><tspan x="1275" dy="0">Authenticated collaboration</tspan></text>
+<text x="1275" y="1115" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="1275" dy="0">Owner tasks / evidence library / scoped QSA access</tspan><tspan x="1275" dy="24.3">Production identity, audit and governance controls</tspan></text>
+<text x="55" y="1258" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000"><tspan x="55" dy="0">Solid: implemented local flow / observed resource inventory. Dashed: optional or proposed connection; not verified live.</tspan></text>
+<text x="55" y="1292" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#000000"><tspan x="55" dy="0">Sources: repository docs/architecture.md, docs/azure-setup.md, azure/agents.json; Azure resource-group overview.</tspan></text>
+<text x="55" y="1324" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#000000"><tspan x="55" dy="0">Azure tenant: diax16538643.onmicrosoft.com. No resources were created or changed for this diagram.</tspan></text></svg>

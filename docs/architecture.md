@@ -6,6 +6,19 @@ In an evidence workflow, a persuasive explanation is not proof of control
 operation. The reference implementation separates read-only observations,
 deterministic workflow authority, advisory model output and human decisions.
 
+![PCI Evidence Workbench demo architecture](diagrams/pci-demo-architecture.svg)
+
+[Editable Excalidraw source](diagrams/pci-demo-architecture.excalidraw)
+
+The local synthetic flow is implemented; the optional Foundry advisory path
+requires explicit opt-in and its agent/model readiness was not verified. The
+Azure portal inventory observed on 2026-12-30 in `rg-pci-evidence-demo` listed
+a Foundry account, Foundry project `pci-evidence-demo`, Application Insights,
+Log Analytics workspace and action group. These resources were in Central US,
+except the global action group; telemetry wiring was not verified. Production
+connectors, durable operations and authenticated collaboration are proposed,
+not implemented.
+
 ```text
 Read-only synthetic source fixtures
                |
