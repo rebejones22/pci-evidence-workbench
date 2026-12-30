@@ -117,6 +117,7 @@ The web application stays local even in Azure mode.
 
 - [Architecture, design decisions and threat model](docs/architecture.md)
 - [Agent security: demo safeguards and production recommendations](docs/agent-security.md)
+- [Production scalability and regional resilience](docs/resilience.md)
 - [Evaluation seeds, measured evidence and known gaps](docs/evaluation.md)
 - [Publication and capstone artifact checklist](docs/publishing.md)
 - [Contributing](CONTRIBUTING.md) and [safe use / security reporting](SECURITY.md)
