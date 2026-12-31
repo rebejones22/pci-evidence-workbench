@@ -6,18 +6,23 @@ In an evidence workflow, a persuasive explanation is not proof of control
 operation. The reference implementation separates read-only observations,
 deterministic workflow authority, advisory model output and human decisions.
 
-![PCI Evidence Workbench demo architecture](diagrams/pci-demo-architecture.svg)
+![ControlBeacon as-defined deployment architecture](diagrams/pci-demo-architecture.svg)
 
 [Editable Excalidraw source](diagrams/pci-demo-architecture.excalidraw)
 
-The local synthetic flow is implemented; the optional Foundry advisory path
-requires explicit opt-in and its agent/model readiness was not verified. The
-Azure portal inventory observed on 2026-12-30 in `rg-pci-evidence-demo` listed
-a Foundry account, Foundry project `pci-evidence-demo`, Application Insights,
-Log Analytics workspace and action group. These resources were in Central US,
-except the global action group; telemetry wiring was not verified. Production
-connectors, durable operations and authenticated collaboration are proposed,
-not implemented.
+The diagram depicts the portal Bicep deployment path as defined, not an
+inventory or proof of deployment. Azure integration and agent bootstrap are
+optional; the workbench runs locally. Foundry CLI sign-in and the current
+versions of the four agents were checked read-only, but model execution was
+not verified. These checks do not establish deployment or end-to-end telemetry.
+Production capabilities shown in the diagram are proposed, not implemented.
+
+Separately, the Azure portal inventory observed on 2026-12-30 in
+`rg-pci-evidence-demo` listed a Foundry account, Foundry project
+`pci-evidence-demo`, Application Insights, Log Analytics workspace and action
+group. These resources were in Central US, except the global action group;
+telemetry wiring was not verified. This historical inventory is not a
+verification of the diagram's complete deployment.
 
 ```text
 Read-only synthetic source fixtures
